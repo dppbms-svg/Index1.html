@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>સુરક્ષિત સમુદાય - ડિઝાસ્ટર એલર્ટ ડેશબોર્ડ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f0f4f8;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        header p {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+        /* Alert Banner */
+        .alert-bar {
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        .status-normal { background-color: #dcfce7; color: #166534; border-bottom: 3px solid #22c55e; }
+        .status-warning { background-color: #fef9c3; color: #854d0e; border-bottom: 3px solid #eab308; }
+        .status-danger { background-color: #fee2e2; color: #991b1b; border-bottom: 3px solid #ef4444; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.85; }
+            100% { opacity: 1; }
+        }
+
+        .status-controls button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        /* Navigation Tabs */
+        nav {
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #cbd5e1;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav button {
+            background: none;
+            border: none;
+            padding: 14px 18px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+        }
+        nav button:hover, nav button.active {
+            color: #1d4ed8;
+            border-bottom: 3px solid #1d4ed8;
+            background-color: #eff6ff;
+        }
+        /* Main Container */
+        .container {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Cards & Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-top: 4px solid #1d4ed8;
+        }
+        .card h3 {
+            margin-bottom: 12px;
+            color: #0f172a;
+            font-size: 18px;
+        }
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #1e3a8a;
+            color: white;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 2px 0;
+        }
+        .badge-red { background: #fee2e2; color: #b91c1c; }
+        .badge-green { background: #dcfce7; color: #15803d; }
+        
+        /* Checklist */
+        .checklist label {
+            display: block;
+            padding: 8px;
+            background: #f8fafc;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .checklist input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        /* Form */
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+        .btn-primary {
+            background-color: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+        .btn-primary:hover { background-color: #1e40af; }
+
+        /* Map Box */
+        .map-visual {
+            background: #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 2px dashed #94a3b8;
+            margin-top: 15px;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            color: #64748b;
+            font-size: 14px;
+            border-top: 1px solid #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🛡️ સુરક્ષિત સમુદાય: ડિઝાસ્ટર એલર્ટ ડેશબોર્ડ</h1>
+    <p>શાળા અને સ્થાનિક વિસ્તાર માટે ઈમરજન્સી માહિતી અને બચાવ કેન્દ્ર (Science Fair Project - Std 6 to 8)</p>
+</header>
+
+<!-- Live Alert Banner -->
+<div id="alertBanner" class="alert-bar status-normal">
+    <span id="alertText">🟢 હાલની સ્થિતિ: સામાન્ય (Normal) | કોઈ ખતરો નથી | અપડેટ: <span id="liveTime"></span></span>
+    <div class="status-controls">
+        <small>મેન્યુઅલ ડેમો:</small>
+        <button style="background:#22c55e; color:white;" onclick="setAlert('normal')">સામાન્ય</button>
+        <button style="background:#eab308; color:black;" onclick="setAlert('warning')">સાવચેતી</button>
+        <button style="background:#ef4444; color:white;" onclick="setAlert('danger')">કટોકટી (Alert)</button>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav>
+    <button class="active" onclick="showTab('home', this)">🏠 મુખ્ય ડેશબોર્ડ</button>
+    <button onclick="showTab('helplines', this)">📞 ઈમરજન્સી નંબરો</button>
+    <button onclick="showTab('shelters', this)">🗺️ સુરક્ષિત સ્થળો</button>
+    <button onclick="showTab('guides', this)">📋 આપત્તિ માર્ગદર્શિકા</button>
+    <button onclick="showTab('gobag', this)">🎒 ગો-બેગ અને રિપોર્ટ</button>
+</nav>
+
+<div class="container">
+
+    <!-- TAB 1: HOME DASHBOARD -->
+    <div id="home" class="section active">
+        
+        <!-- Auto Location Weather Alert Card -->
+        <div class="card" style="margin-bottom: 20px; border-top-color: #0284c7;">
+            <h3>📍 સ્થાન પસંદ કરો અને લાઈવ હવામાન એલર્ટ મેળવો (Auto Location Alert)</h3>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px;">
+                <input type="text" id="cityInput" value="Ahmedabad" placeholder="શહેરનું નામ લખો (દા.ત. Surat, Mumbai, Bhuj)" style="flex: 1; min-width: 200px; margin: 0;">
+                <button type="button" class="btn-primary" style="width: auto; padding: 10px 18px;" onclick="checkLocationWeather()">
+                    🔍 હવામાન અને એલર્ટ તપાસો
+                </button>
+            </div>
+            <div id="weatherResult" style="margin-top: 12px; font-size: 14px; color: #334155;">
+                શહેર પસંદ કરીને બટન દબાવો (ઈન્ટરનેટ જરૂરી છે).
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>🌦️ સ્થાનિક હવામાન અને જોખમ સૂચક</h3>
+                <p><strong>વિસ્તાર:</strong> શાળા અને આસપાસનો ૨ કિ.મી. વિસ્તાર</p>
+                <p><strong>એલર્ટ માપદંડ (Thresholds):</strong></p>
+                <ul style="margin-left: 18px; font-size: 14px; margin-top: 5px;">
+                    <li>🔴 <b>Red Alert:</b> વરસાદ ≥ 50mm, ગરમી ≥ 43°C, પવન ≥ 60 km/h</li>
+                    <li>🟡 <b>Yellow Alert:</b> વરસાદ ≥ 15mm, ગરમી ≥ 39°C, પવન ≥ 40 km/h</li>
+                    <li>🟢 <b>Normal:</b> સામાન્ય હવામાન</li>
+                </ul>
+            </div>
+
+            <div class="card" style="border-top-color: #ef4444;">
+                <h3>🚨 તાત્કાલિક પગલાં (Quick Actions)</h3>
+                <p>આપત્તિ સમયે ગભરાયા વગર નીચેના પગલાં લો:</p>
+                <ul style="margin-left: 20px; margin-top: 8px;">
+                    <li>તાત્કાલિક મદદ માટે <strong>112</strong> ડાયલ કરો.</li>
+                    <li>અફવાઓ પર વિશ્વાસ ન કરો, માત્ર સરકારી સૂચના અનુસરો.</li>
+                    <li>નીચાણવાળા વિસ્તાર છોડી ઊંચાઈ વાળા સ્થળે જાઓ.</li>
+                </ul>
+            </div>
+
+            <div class="card" style="border-top-color: #10b981;">
+                <h3>📊 શાળા સુરક્ષા આંકડા (Data Summary)</h3>
+                <p><strong>કુલ વિદ્યાર્થીઓ:</strong> ૪૫૦</p>
+                <p><strong>સુરક્ષિત એસેમ્બલી પોઈન્ટ્સ:</strong> ૩ (મેદાન, ટેરેસ, હોલ)</p>
+                <p><strong>સરેરાશ બચાવ સમય (Evacuation Time):</strong> ૪ મિનિટ ૩૦ સેકન્ડ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: HELPLINES -->
+    <div id="helplines" class="section">
+        <h2>📞 મહત્વના ઈમરજન્સી હેલ્પલાઈન નંબરો</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>સેવાનું નામ</th>
+                    <th>વિભાગ</th>
+                    <th>ઈમરજન્સી નંબર</th>
+                    <th>સ્થિતિ</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>નેશનલ ઈમરજન્સી રિસ્પોન્સ</strong></td>
+                    <td>પોલીસ, ફાયર, એમ્બ્યુલન્સ (All-in-One)</td>
+                    <td><span class="badge badge-red">112</span></td>
+                    <td>24x7 ચાલુ</td>
+                </tr>
+                <tr>
+                    <td><strong>ફાયર બ્રિગેડ (અગ્નિશામક)</strong></td>
+                    <td>આગ અને બચાવ કામગીરી</td>
+                    <td><span class="badge badge-red">101</span></td>
+                    <td>24x7 ચાલુ</td>
+                </tr>
+                <tr>
+                    <td><strong>108 એમ્બ્યુલન્સ સેવા</strong></td>
+                    <td>તાત્કાલિક તબીબી સારવાર</td>
+                    <td><span class="badge badge-red">108</span></td>
+                    <td>24x7 ચાલુ</td>
+                </tr>
+                <tr>
+                    <td><strong>ડિઝાસ્ટર મેનેજમેન્ટ કંટ્રોલ રૂમ</strong></td>
+                    <td>પૂર, ભૂકંપ અને ચક્રવાત સહાય (NDMA)</td>
+                    <td><span class="badge badge-red">1077 / 1078</span></td>
+                    <td>24x7 ચાલુ</td>
+                </tr>
+                <tr>
+                    <td><strong>શાળા સેફ્ટી કંટ્રોલ રૂમ</strong></td>
+                    <td>આચાર્યશ્રી / સ્થાનિક સંકલન</td>
+                    <td><span class="badge badge-green">ઓફિસ રૂમ નં. ૧</span></td>
+                    <td>શાળા સમય દરમિયાન</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TAB 3: SHELTERS & EVACUATION -->
+    <div id="shelters" class="section">
+        <h2>🗺️ સુરક્ષિત આશ્રયસ્થાનો અને બચાવ રસ્તા (Evacuation Plan)</h2>
+        <div class="grid">
+            <div class="card" style="border-top-color: #22c55e;">
+                <h3>🟢 સુરક્ષિત સ્થળ ૧: શાળાનું મુખ્ય મેદાન</h3>
+                <p><strong>ઉપયોગ:</strong> ભૂકંપ અને આગ સમયે ભેગા થવા માટે.</p>
+                <p><strong>ક્ષમતા:</strong> ૬૦૦ લોકો</p>
+                <p><strong>પહોંચવાનો સમય:</strong> ૨ મિનિટ</p>
+            </div>
+            <div class="card" style="border-top-color: #22c55e;">
+                <h3>🟢 સુરક્ષિત સ્થળ ૨: કોમ્યુનિટી હોલ / બીજો માળ</h3>
+                <p><strong>ઉપયોગ:</strong> પૂર અને ભારે વરસાદ સમયે આશ્રય માટે.</p>
+                <p><strong>ઊંચાઈ:</strong> જમીનથી ૨૫ ફૂટ ઊંચે (Safe Zone)</p>
+                <p><strong>પહોંચવાનો સમય:</strong> ૬ મિનિટ (મુખ્ય રોડ દ્વારા)</p>
+            </div>
+        </div>
+
+        <div class="map-visual">
+            <h3>📍 વિસ્તારનો બચાવ નકશો (Evacuation Route Map)</h3>
+            <p style="margin: 10px 0;">
+                <span class="badge badge-green">લીલો રસ્તો: મુખ્ય સલામત રસ્તો (ઊંચાઈ વાળો)</span> &nbsp;
+                <span class="badge badge-red">લાલ વિસ્તાર: નીચાણવાળો / પાણી ભરાવાનો વિસ્તાર (ટાળવો)</span>
+            </p>
+            <iframe width="100%" height="320" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" 
+                src="https://www.openstreetmap.org/export/embed.html?bbox=72.5000%2C23.0000%2C72.6000%2C23.0600&amp;layer=mapnik" 
+                style="border: 1px solid #94a3b8; border-radius: 6px;">
+            </iframe>
+            <p style="font-size: 12px; color: #475569; margin-top: 5px;">*નોંધ: ઓફલાઈન મોડમાં ચાર્ટ બોર્ડ પર દોરેલો નકશો જુઓ.</p>
+        </div>
+    </div>
+
+    <!-- TAB 4: COMPLETE DISASTER GUIDES -->
+    <div id="guides" class="section">
+        <h2>📋 સંપૂર્ણ આપત્તિ માર્ગદર્શિકા (પહેલાં, દરમિયાન અને પછી)</h2>
+
+        <div class="grid">
+            <!-- 1. EARTHQUAKE -->
+            <div class="card">
+                <h3>🏚️ ૧. ભૂકંપ (Earthquake)</h3>
+                <p><strong>🔹 આપત્તિ પહેલાં (Before):</strong> ભારે કબાટ કે છાજલી દીવાલ સાથે મજબૂત રીતે ફિટ કરો; પરિવાર સાથે સુરક્ષિત જગ્યા અને ઈમરજન્સી સંપર્ક નક્કી કરો.</p>
+                <p style="color:#15803d; margin-top:6px;"><strong>✔️ દરમિયાન શું કરવું (During):</strong></p>
+                <ul style="margin-left:18px; margin-bottom:8px;">
+                    <li><strong>Drop, Cover, Hold:</strong> ઘૂંટણિયે બેસો, મજબૂત ટેબલ/ડેસ્ક નીચે માથું ઢાંકો અને ધ્રુજારી બંધ થાય ત્યાં સુધી પકડી રાખો.</li>
+                    <li>બહાર હોવ તો ઈમારત, ઝાડ અને વીજળીના વાયરોથી દૂર ખુલ્લી જગ્યાએ જાઓ.</li>
+                </ul>
+                <p style="color:#b91c1c;"><strong>❌ શું ન કરવું:</strong> લિફ્ટનો ઉપયોગ ન કરવો; ધ્રુજારી ચાલુ હોય ત્યારે સીડી પર દોડવું નહીં.</p>
+                <p style="margin-top:6px;"><strong>🔸 પછી (After):</strong> તિરાડ પડેલી ઈમારતોમાં ન જવું; આફ્ટરશોક્સ (ફરી આવતા આંચકા) માટે સાવચેત રહેવું અને ગેસ/વીજળી લીકેજ તપાસવું.</p>
+            </div>
+
+            <!-- 2. FLOOD -->
+            <div class="card">
+                <h3>🌊 ૨. પૂર (Flood)</h3>
+                <p><strong>🔹 આપત્તિ પહેલાં (Before):</strong> નીચાણવાળા વિસ્તારની માહિતી રાખો; મહત્વના દસ્તાવેજો વોટરપ્રૂફ બેગમાં અને ગો-બેગ તૈયાર રાખો.</p>
+                <p style="color:#15803d; margin-top:6px;"><strong>✔️ દરમિયાન શું કરવું (During):</strong></p>
+                <ul style="margin-left:18px; margin-bottom:8px;">
+                    <li>તાત્કાલિક ઊંચાણવાળા સ્થળે અથવા નક્કી કરેલા રાહત કેન્દ્ર પર જાઓ.</li>
+                    <li>વીજળીનો મેઈન સ્વીચ અને ગેસ સિલિન્ડર બંધ કરો.</li>
+                </ul>
+                <p style="color:#b91c1c;"><strong>❌ શું ન કરવું:</strong> વહેતા પાણીમાં ચાલવું, તરવું કે વાહન ચલાવવું નહીં (માત્ર ૬ ઈંચ વહેતું પાણી પણ માણસને તણાવી શકે છે).</p>
+                <p style="margin-top:6px;"><strong>🔸 પછી (After):</strong> પાણી ઉતરી ગયા પછી પણ ભીના સ્વીચબોર્ડને અડકવું નહીં; ઉકાળેલું અથવા ક્લોરિનયુક્ત પાણી જ પીવું.</p>
+            </div>
+
+            <!-- 3. CYCLONE -->
+            <div class="card">
+                <h3>🌀 ૩. ચક્રવાત / વાવાઝોડું (Cyclone)</h3>
+                <p><strong>🔹 આપત્તિ પહેલાં (Before):</strong> દરિયાકાંઠા કે ખુલ્લા શેડમાંથી સુરક્ષિત પાક્કા મકાનમાં ખસી જાઓ; બારી-દરવાજા મજબૂત બંધ કરો.</p>
+                <p style="color:#15803d; margin-top:6px;"><strong>✔️ દરમિયાન શું કરવું (During):</strong></p>
+                <ul style="margin-left:18px; margin-bottom:8px;">
+                    <li>ઘરની અંદર મજબૂત દિવાલવાળા રૂમ અથવા સુરક્ષિત આશ્રયસ્થાનમાં રહો.</li>
+                    <li>રેડિયો/મોબાઈલ દ્વારા હવામાન વિભાગની ચેતવણી સાંભળતા રહો.</li>
+                </ul>
+                <p style="color:#b91c1c;"><strong>❌ શું ન કરવું:</strong> પવન થોડો શાંત પડે ત્યારે તરત બહાર ન નીકળવું (વાવાઝોડાની 'આંખ' આવવાને કારણે થોડીવાર શાંતિ હોઈ શકે છે).</p>
+                <p style="margin-top:6px;"><strong>🔸 પછી (After):</strong> પડેલા વીજળીના તાર, તૂટેલી ડાળીઓ અને કાટમાળથી દૂર રહેવું; તંત્રની મંજૂરી વગર ઘરે ન ફરવું.</p>
+            </div>
+
+            <!-- 4. FIRE -->
+            <div class="card">
+                <h3>🔥 ૪. આગ (Fire)</h3>
+                <p><strong>🔹 આપત્તિ પહેલાં (Before):</strong> ઘર/શાળામાં ફાયર એક્ઝિટનો રસ્તો જાણો; ફાયર એક્સટિંગ્વિશર ક્યાં છે અને કેમ વાપરવું તે સમજો.</p>
+                <p style="color:#15803d; margin-top:6px;"><strong>✔️ દરમિયાન શું કરવું (During):</strong></p>
+                <ul style="margin-left:18px; margin-bottom:8px;">
+                    <li>ધુમાડો ઉપર ચડે છે, તેથી <strong>નીચા વળીને</strong> (ક્રોલ કરીને) ઝડપથી બહાર નીકળો.</li>
+                    <li>કપડાંમાં આગ લાગે તો <strong>Stop, Drop, and Roll</strong> (ઊભા રહો, જમીન પર સૂઈ જાઓ અને ગબડો).</li>
+                </ul>
+                <p style="color:#b91c1c;"><strong>❌ શું ન કરવું:</strong> દરવાજો ખોલતા પહેલા હેન્ડલ ગરમ છે કે નહીં તે તપાસ્યા વગર ખોલવું નહીં; સામાન લેવા અંદર ન જવું.</p>
+                <p style="margin-top:6px;"><strong>🔸 પછી (After):</strong> દાઝેલા ભાગ પર ઠંડુ પાણી રેડો (બરફ ન મૂકવો) અને તાત્કાલિક 108/તબીબી મદદ લો.</p>
+            </div>
+
+            <!-- 5. HEATWAVE -->
+            <div class="card">
+                <h3>☀️ ૫. કાળઝાળ ગરમી / હીટવેવ (Heatwave)</h3>
+                <p><strong>🔹 આપત્તિ પહેલાં (Before):</strong> હળવા, ઢીલા અને આછા રંગના સુતરાઉ કપડાં તૈયાર રાખો; ORS અને પાણીની બોટલ સાથે રાખો.</p>
+                <p style="color:#15803d; margin-top:6px;"><strong>✔️ દરમિયાન શું કરવું (During):</strong></p>
+                <ul style="margin-left:18px; margin-bottom:8px;">
+                    <li>તરસ ન લાગી હોય તો પણ નિયમિત પાણી, છાશ કે ORS પીતા રહો.</li>
+                    <li>બહાર જવું પડે તો માથું ટોપી, દુપટ્ટા કે છત્રીથી ઢાંકી રાખો.</li>
+                </ul>
+                <p style="color:#b91c1c;"><strong>❌ શું ન કરવું:</strong> બપોરે ૧૨:૦૦ થી ૪:૦૦ વાગ્યા દરમિયાન સીધા તડકામાં રમવાનું કે બહાર ફરવાનું ટાળો.</p>
+                <p style="margin-top:6px;"><strong>🔸 પછી (After):</strong> કોઈને ચક્કર આવે, તાવ ચડે કે બેભાન જેવું લાગે (Heatstroke) તો તરત છાંયડામાં લઈ જઈ ઠંડા પાણીનો પોતા મૂકો અને 108 બોલાવો.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: GO-BAG & REPORT -->
+    <div id="gobag" class="section">
+        <div class="grid">
+            <div class="card checklist">
+                <h3>🎒 ઈમરજન્સી "ગો-બેગ" (Go-Bag) ચેકલિસ્ટ</h3>
+                <p style="margin-bottom:10px; font-size:14px;">તમારી બેગ તૈયાર કરવા નીચેની વસ્તુઓ પર ટિક કરો:</p>
+                <label><input type="checkbox"> પીવાનું પાણી (૩ દિવસ માટે)</label>
+                <label><input type="checkbox"> સુકો નાસ્તો (બિસ્કિટ, ચણા, ગોળ)</label>
+                <label><input type="checkbox"> ફર્સ્ટ-એડ કિટ અને જરૂરી દવાઓ</label>
+                <label><input type="checkbox"> ટોર્ચ, વધારાના સેલ અને સિસોટી (Whistle)</label>
+                <label><input type="checkbox"> મહત્વના દસ્તાવેજોની નકલ (પ્લાસ્ટિક બેગમાં)</label>
+                <label><input type="checkbox"> મોબાઈલ ચાર્જર / પાવરબેંક અને થોડા રોકડા રૂપિયા</label>
+            </div>
+
+            <div class="card">
+                <h3>📢 સ્થાનિક સમસ્યા રિપોર્ટ કરો (Live Demo)</h3>
+                <form onsubmit="submitReport(event)">
+                    <label>તમારું નામ / વર્ગ:</label>
+                    <input type="text" id="repName" placeholder="દા.ત. આરવ પટેલ - ધોરણ ૭" required>
+                    
+                    <label>આપત્તિનો પ્રકાર:</label>
+                    <select id="repType">
+                        <option>રસ્તા પર પાણી ભરાયું છે (Waterlogging)</option>
+                        <option>વૃક્ષ કે થાંભલો પડી ગયો છે</option>
+                        <option>તબીબી મદદની જરૂર છે</option>
+                        <option>અન્ય ઈમરજન્સી</option>
+                    </select>
+
+                    <label>વિસ્તાર / લોકેશન:</label>
+                    <textarea id="repLoc" rows="2" placeholder="વિસ્તારનું નામ લખો..." required></textarea>
+
+                    <button type="submit" class="btn-primary">રિપોર્ટ મોકલો (Submit Alert)</button>
+                </form>
+                <div id="reportOutput" style="margin-top:15px;"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    વિજ્ઞાન મેળો પ્રોજેક્ટ (ધોરણ ૬ થી ૮) | વિષય: આપત્તિ વ્યવસ્થાપન (Disaster Management Dashboard)
+</footer>
+
+<script>
+    function updateTime() {
+        const now = new Date();
+        const el = document.getElementById('liveTime');
+        if (el) el.innerText = now.toLocaleTimeString('gu-IN');
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    window.showTab = function(tabId, btnElement) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btnElement.classList.add('active');
+    };
+
+    window.setAlert = function(level) {
+        const banner = document.getElementById('alertBanner');
+        const text = document.getElementById('alertText');
+        const timeStr = new Date().toLocaleTimeString('gu-IN');
+
+        banner.className = 'alert-bar';
+        if (level === 'normal') {
+            banner.classList.add('status-normal');
+            text.innerHTML = `🟢 હાલની સ્થિતિ: સામાન્ય (Normal) | કોઈ ખતરો નથી | અપડેટ: ${timeStr}`;
+        } else if (level === 'warning') {
+            banner.classList.add('status-warning');
+            text.innerHTML = `🟡 ચેતવણી (Yellow Alert): ભારે વરસાદ / ઊંચા તાપમાનની આગાહી - સાવચેત રહો | અપડેટ: ${timeStr}`;
+        } else if (level === 'danger') {
+            banner.classList.add('status-danger');
+            text.innerHTML = `🔴 કટોકટી (RED ALERT): તાત્કાલિક સુરક્ષિત આશ્રયસ્થાન તરફ જાઓ! | અપડેટ: ${timeStr}`;
+        }
+    };
+
+    window.checkLocationWeather = async function() {
+        const city = document.getElementById('cityInput').value.trim();
+        const resultBox = document.getElementById('weatherResult');
+
+        if (!city) {
+            resultBox.innerHTML = "⚠️ કૃપા કરીને શહેરનું નામ લખો.";
+            return;
+        }
+
+        resultBox.innerHTML = "⏳ માહિતી મેળવી રહ્યા છીએ...";
+
+        try {
+            const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+            const geoData = await geoRes.json();
+
+            if (!geoData.results || geoData.results.length === 0) {
+                resultBox.innerHTML = "❌ આ શહેર મળ્યું નથી. અંગ્રેજીમાં સાચું નામ લખો (દા.ત. Surat, Rajkot, Vadodara).";
+                return;
+            }
+
+            const place = geoData.results[0];
+            const lat = place.latitude;
+            const lon = place.longitude;
+            const displayName = `${place.name}${place.admin1 ? ', ' + place.admin1 : ''}`;
+
+            const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,wind_speed_10m,weather_code`);
+            const weatherData = await weatherRes.json();
+            const curr = weatherData.current;
+
+            const temp = curr.temperature_2m;
+            const rain = curr.precipitation;
+            const wind = curr.wind_speed_10m;
+            const code = curr.weather_code;
+
+            let level = 'normal';
+            let reason = 'હવામાન સામાન્ય છે.';
+
+            if (rain >= 50 || temp >= 43 || wind >= 60 || code >= 95) {
+                level = 'danger';
+                reason = 'ભારે વરસાદ / વાવાઝોડું / અતિશય ગરમી (Severe Condition)';
+            } else if (rain >= 15 || temp >= 39 || wind >= 40 || (code >= 61 && code <= 82)) {
+                level = 'warning';
+                reason = 'મધ્યમ-ભારે વરસાદ અથવા ઊંચું તાપમાન (Moderate Risk)';
+            }
+
+            setAlert(level);
+
+            const badgeText = level === 'danger' ? '🔴 RED ALERT' : (level === 'warning' ? '🟡 YELLOW ALERT' : '🟢 NORMAL');
+
+            resultBox.innerHTML = `
+                <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #cbd5e1;">
+                    <strong>સ્થાન:</strong> ${displayName} (${lat.toFixed(2)}, ${lon.toFixed(2)}) &nbsp;|&nbsp; <strong>સૂચન:</strong> <b>${badgeText}</b><br>
+                    🌡️ <b>તાપમાન:</b> ${temp}°C &nbsp;|&nbsp; 🌧️ <b>વરસાદ:</b> ${rain} mm &nbsp;|&nbsp; 💨 <b>પવન:</b> ${wind} km/h<br>
+                    <small><b>કારણ:</b> ${reason}</small>
+                </div>
+            `;
+        } catch (err) {
+            resultBox.innerHTML = "⚠️ ઈન્ટરનેટ કનેક્શન તપાસો અથવા ઉપરના મેન્યુઅલ ડેમો બટનનો ઉપયોગ કરો.";
+        }
+    };
+
+    window.submitReport = function(e) {
+        e.preventDefault();
+        const name = document.getElementById('repName').value;
+        const type = document.getElementById('repType').value;
+        const loc = document.getElementById('repLoc').value;
+
+        document.getElementById('reportOutput').innerHTML = `
+            <div style="background:#dcfce7; color:#166534; padding:12px; border-radius:6px; border-left:4px solid #22c55e;">
+                <strong>✅ રિપોર્ટ કંટ્રોલ રૂમને મોકલાઈ ગયો છે!</strong><br>
+                <small>મોકલનાર: ${name} | સમસ્યા: ${type} | સ્થળ: ${loc}</small>
+            </div>
+        `;
+        e.target.reset();
+    };
+</script>
+
+</body>
+</html>
